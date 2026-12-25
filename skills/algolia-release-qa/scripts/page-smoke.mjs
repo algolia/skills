@@ -29,6 +29,7 @@
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { hasAttributedClick } from './insights-event.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 if (!args.url && !args.dir) {
@@ -150,9 +151,9 @@ try {
       await target.click({ timeout: 5000 }).catch(() => {});
       await page.waitForTimeout(1800);
       const evs = insightsReqs.slice(before);
-      const ok = evs.some(e => /queryID/.test(e.body) && /objectIDs/.test(e.body));
+      const ok = evs.some(e => hasAttributedClick(e.body));
       gate('Click emits an attributed Insights event', ok,
-        evs.length ? `${evs.length} Insights request(s); attributed (queryID+objectIDs): ${ok}` : 'no request to insights.algolia.io after click');
+        evs.length ? `${evs.length} Insights request(s); valid attributed click payload: ${ok}` : 'no request to insights.algolia.io after click');
     }
   }
 
